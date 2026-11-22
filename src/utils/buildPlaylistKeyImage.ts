@@ -4,6 +4,7 @@ import { dirname } from "path";
 import { KEY_SIZE, LOGO_PATH_TEXT, LOGO_WIDTH_TEXT } from "../const/const";
 import type { MonitorMode, OverlayDisplayMode } from "./buildKeyImage";
 import { loadMonitorBadge, resolveOverlayDisplayMode } from "./buildKeyImage";
+import { drawText, KEY_TITLE_OPTIONS } from "./drawText";
 import { getPreviewBase64FromDir } from "./getPreviewBase64";
 
 const BACKGROUND_COLOR = 0x1a1a1aff;
@@ -73,6 +74,7 @@ export async function buildPlaylistKeyImage(
   overlayDisplayMode: OverlayDisplayMode = "logo-monitor",
   monitorMode?: MonitorMode,
   monitorIndex?: string,
+  title?: string,
 ): Promise<string> {
   const { showLogo, showMonitorBadge } = resolveOverlayDisplayMode(overlayDisplayMode);
 
@@ -93,6 +95,8 @@ export async function buildPlaylistKeyImage(
     logo.resize({ w: LOGO_WIDTH_TEXT });
     base.composite(logo, 2, KEY_SIZE - logo.height - 2);
   }
+
+  if (title) drawText(base, title, KEY_TITLE_OPTIONS);
 
   const buf = await base.getBuffer("image/png");
   return "data:image/png;base64," + buf.toString("base64");

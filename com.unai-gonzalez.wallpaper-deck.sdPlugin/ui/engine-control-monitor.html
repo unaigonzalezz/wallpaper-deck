@@ -1,0 +1,96 @@
+<!doctype html>
+<html>
+  <head lang="en">
+    <title>Wallpaper Engine Control Settings</title>
+    <meta charset="utf-8" />
+    <script src="./shared/sdpi-components.js"></script>
+    <link rel="stylesheet" href="./styles/styles.css" />
+    <link rel="stylesheet" href="./styles/icons.css" />
+  </head>
+
+  <body>
+    <sdpi-item label="Monitor">
+      <div class="field-row">
+        <sdpi-select setting="monitorMode" default-value="all">
+          <option value="all">All monitors</option>
+          <option value="specific">Specific monitor</option>
+        </sdpi-select>
+        <span
+          class="tip"
+          data-tip="Previous / Next wallpaper: with an in-order playlist they step to the previous or next item of the list. With a shuffled playlist, Previous goes back to the wallpaper shown before (history starts when the plugin starts) and Next redoes it, or picks the next one. The playlist keeps running either way. Stop wallpaper: 'All monitors' stops every wallpaper (press Play to resume). 'Specific monitor' closes the wallpaper on that screen, load a wallpaper or playlist again to bring it back. Targeting a single monitor requires Wallpaper Engine to be set to 'Wallpaper per monitor'."
+          ><span class="material-symbols--info-outline-rounded"></span
+        ></span>
+      </div>
+    </sdpi-item>
+
+    <div id="monitorPickerRow" style="display: none">
+      <sdpi-item label="Target Monitor">
+        <sdpi-select
+          setting="monitorIndex"
+          datasource="getMonitors"
+          hot-reload
+          show-refresh
+          placeholder="Select a monitor…"
+        ></sdpi-select>
+      </sdpi-item>
+    </div>
+
+    <details id="advancedSection">
+      <summary>Advanced</summary>
+
+      <sdpi-item label="Detected Engine">
+        <div class="field-row">
+          <span id="detectedEngine" class="detected-path">—</span>
+          <span
+            class="tip"
+            data-tip="Path to wallpaper64.exe found via the Steam registry. Used automatically when no override is set below."
+            ><span class="material-symbols--info-outline-rounded"></span
+          ></span>
+        </div>
+      </sdpi-item>
+
+      <sdpi-item label="Override Engine EXE">
+        <div class="field-row">
+          <sdpi-textfield setting="wallpaperEnginePath" placeholder="Leave empty to use auto-detected"></sdpi-textfield>
+          <span
+            class="tip"
+            data-tip="Custom path to wallpaper64.exe. Only needed if auto-detection failed or you have Wallpaper Engine in a non-standard location."
+            ><span class="material-symbols--info-outline-rounded"></span
+          ></span>
+        </div>
+      </sdpi-item>
+    </details>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        var client = SDPIComponents.streamDeckClient;
+        var detectedPathsRequested = false;
+
+        function updateMonitorPickerVisibility(mode) {
+          document.getElementById("monitorPickerRow").style.display = mode === "specific" ? "" : "none";
+        }
+
+        document.querySelector('sdpi-select[setting="monitorMode"]').addEventListener("valuechange", function (e) {
+          updateMonitorPickerVisibility(e.target.value);
+        });
+
+        client.didReceiveSettings.subscribe(function (data) {
+          var s = (data.payload && data.payload.settings) || {};
+          updateMonitorPickerVisibility(s.monitorMode || "all");
+          if (!detectedPathsRequested) {
+            detectedPathsRequested = true;
+            client.send("sendToPlugin", { event: "getDetectedPaths" });
+          }
+        });
+
+        client.sendToPropertyInspector.subscribe(function (msg) {
+          var payload = (msg && msg.payload) || {};
+          if (payload.event !== "detectedPaths") return;
+          var el = document.getElementById("detectedEngine");
+          el.textContent = payload.enginePath || "Not detected";
+          el.className = "detected-path " + (payload.enginePath ? "found" : "missing");
+        });
+      });
+    </script>
+  </body>
+</html>

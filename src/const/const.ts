@@ -12,6 +12,11 @@ export const DEFAULT_CONFIG_BACKUPS = join(dirname(DEFAULT_ENGINE), "config_back
 
 export const LOGO_PATH_TEXT = join(dirname(fileURLToPath(import.meta.url)), "../imgs/wallpaper-deck-logo.png");
 
+export const FONT_PATH = join(dirname(fileURLToPath(import.meta.url)), "../fonts/Nunito-ExtraBold.woff");
+
+const ACTION_IMGS_DIR = join(dirname(fileURLToPath(import.meta.url)), "../imgs/actions");
+export const PLAYLIST_POSITION_BG_PATH = join(ACTION_IMGS_DIR, "playlist-position/key.png");
+
 const MONITOR_IMGS_DIR = join(dirname(fileURLToPath(import.meta.url)), "../imgs/monitor");
 
 export const MONITOR_INDEX_ICON_PATHS = [1, 2, 3, 4, 5].map((n) => join(MONITOR_IMGS_DIR, `monitor-${n}.png`));

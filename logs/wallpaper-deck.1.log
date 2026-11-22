@@ -1,0 +1,7 @@
+2026-11-22T18:55:24.533Z ERROR Process encountered uncaught exception 
+Error: ENOENT: no such file or directory, open 'C:\Users\unaii\Desktop\Desarrollo\SD\wallpaper-deck\src\fonts\Geist-SemiBold.ttf'
+    at Object.openSync (node:fs:622:18)
+    at readFileSync (node:fs:488:35)
+    at getFont (C:\Users\unaii\Desktop\Desarrollo\SD\wallpaper-deck\src\utils\drawText.ts:33:17)
+    at drawText (C:\Users\unaii\Desktop\Desarrollo\SD\wallpaper-deck\src\utils\drawText.ts:214:16)
+    at <anonymous> (C:\Users\unaii\Desktop\Desarrollo\SD\wallpaper-deck\src\_tmp\preview.ts:6:1)

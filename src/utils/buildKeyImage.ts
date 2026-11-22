@@ -9,6 +9,7 @@ import {
   MONITOR_INDEX_ICON_PATHS,
   MONITOR_UNKNOWN_ICON_PATH,
 } from "../const/const";
+import { drawText, KEY_TITLE_OPTIONS } from "./drawText";
 import type { RawGifFrame } from "./parseGifFrames";
 
 export type LogoMode = "logo" | "icon" | "none";
@@ -76,6 +77,7 @@ export async function buildKeyImage(
   overlayDisplayMode: OverlayDisplayMode = "logo-monitor",
   monitorMode?: MonitorMode,
   monitorIndex?: string,
+  title?: string,
 ): Promise<string> {
   const { showLogo, showMonitorBadge } = resolveOverlayDisplayMode(overlayDisplayMode);
 
@@ -99,6 +101,8 @@ export async function buildKeyImage(
     base.composite(logo, 2, KEY_SIZE - logo.height - 2);
   }
 
+  if (title) drawText(base, title, KEY_TITLE_OPTIONS);
+
   const buf = await base.getBuffer("image/png");
   return "data:image/png;base64," + buf.toString("base64");
 }
@@ -108,6 +112,7 @@ export async function buildKeyImageFrames(
   overlayDisplayMode: OverlayDisplayMode = "logo-monitor",
   monitorMode?: MonitorMode,
   monitorIndex?: string,
+  title?: string,
 ): Promise<KeyFrame[]> {
   const { showLogo, showMonitorBadge } = resolveOverlayDisplayMode(overlayDisplayMode);
 
@@ -127,6 +132,7 @@ export async function buildKeyImageFrames(
     base.cover({ w: KEY_SIZE, h: KEY_SIZE });
     if (monitorBadge) base.composite(monitorBadge, KEY_SIZE - monitorBadge.width - 2, 2);
     if (logo) base.composite(logo, 2, KEY_SIZE - logo.height - 2);
+    if (title) drawText(base, title, KEY_TITLE_OPTIONS);
     const buf = await base.getBuffer("image/png");
     result.push({ png: "data:image/png;base64," + buf.toString("base64"), delay: frame.delay });
   }

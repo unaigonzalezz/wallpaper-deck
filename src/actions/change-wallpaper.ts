@@ -24,7 +24,6 @@ import {
 import { getPreviewBase64 } from "../utils/getPreviewBase64";
 import { listMonitors } from "../utils/listMonitors";
 import { parseGifFrames } from "../utils/parseGifFrames";
-import { wrapTitle } from "../utils/wrapTitle";
 
 type WallpaperSettings = {
   wallpaperId?: string;
@@ -127,6 +126,7 @@ export class WallpaperChange extends SingletonAction<WallpaperSettings> {
 
     const overlayDisplayMode = this.resolveOverlayDisplayModeSetting(settings);
     const preview = getPreviewBase64(this.getCachedBasePath(actionId), wallpaperId);
+    const title = settings.showTitle ? settings.wallpaperTitle || "" : "";
 
     this.stopAnimation(actionId);
 
@@ -134,13 +134,13 @@ export class WallpaperChange extends SingletonAction<WallpaperSettings> {
       const raw = Buffer.from(preview.split(",")[1], "base64");
       const rawFrames = parseGifFrames(raw);
       if (rawFrames) {
-        const frames = await buildKeyImageFrames(rawFrames, overlayDisplayMode, monitorMode, monitorIndex);
+        const frames = await buildKeyImageFrames(rawFrames, overlayDisplayMode, monitorMode, monitorIndex, title);
         this.startAnimation(actionId, setImage, frames);
         return;
       }
     }
 
-    await setImage(await buildKeyImage(preview, overlayDisplayMode, monitorMode, monitorIndex));
+    await setImage(await buildKeyImage(preview, overlayDisplayMode, monitorMode, monitorIndex, title));
   }
 
   private openWallpaper(enginePath: string, projectFile: string, monitorIndex?: number): Promise<void> {
@@ -209,7 +209,7 @@ export class WallpaperChange extends SingletonAction<WallpaperSettings> {
     const { wallpaperId } = settings;
     if (wallpaperId) {
       await this.updateButtonImage(ev.action.id, (png) => ev.action.setImage(png), settings);
-      await ev.action.setTitle(settings.showTitle ? wrapTitle(settings.wallpaperTitle || "") : "");
+      await ev.action.setTitle(""); // text is drawn into the image with Geist
     }
   }
 
@@ -218,9 +218,7 @@ export class WallpaperChange extends SingletonAction<WallpaperSettings> {
     const { wallpaperId } = ev.payload.settings;
     if (wallpaperId) {
       await this.updateButtonImage(ev.action.id, (png) => ev.action.setImage(png), ev.payload.settings);
-      await ev.action.setTitle(
-        ev.payload.settings.showTitle ? wrapTitle(ev.payload.settings.wallpaperTitle || "") : "",
-      );
+      await ev.action.setTitle("");
     }
   }
 

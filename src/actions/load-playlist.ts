@@ -16,7 +16,6 @@ import { buildPlaylistKeyImage } from "../utils/buildPlaylistKeyImage";
 import { getPlaylistItemDetails } from "../utils/getPlaylistItemDetails";
 import { listMonitors } from "../utils/listMonitors";
 import { listPlaylists } from "../utils/listPlaylists";
-import { wrapTitle } from "../utils/wrapTitle";
 
 type LoadPlaylistSettings = {
   playlistName?: string;
@@ -68,12 +67,12 @@ export class LoadPlaylist extends SingletonAction<LoadPlaylistSettings> {
     setImage: (png: string) => Promise<void>,
     settings: LoadPlaylistSettings,
   ): Promise<void> {
-    const { playlistName, overlayDisplayMode, monitorMode, monitorIndex } = settings;
+    const { playlistName, overlayDisplayMode, monitorMode, monitorIndex, showTitle } = settings;
     if (!playlistName) return;
 
     const configBackupsPath = this.getCachedConfigBackupsPath(actionId);
     const items = this.findPlaylistItems(configBackupsPath, playlistName);
-    const image = await buildPlaylistKeyImage(items, overlayDisplayMode, monitorMode, monitorIndex);
+    const image = await buildPlaylistKeyImage(items, overlayDisplayMode, monitorMode, monitorIndex, showTitle ? playlistName : "");
     await setImage(image);
   }
 
@@ -126,19 +125,19 @@ export class LoadPlaylist extends SingletonAction<LoadPlaylistSettings> {
 
   override async onWillAppear(ev: WillAppearEvent<LoadPlaylistSettings>): Promise<void> {
     this.cacheSettings(ev.action.id, ev.payload.settings);
-    const { playlistName, showTitle } = ev.payload.settings;
+    const { playlistName } = ev.payload.settings;
     if (playlistName) {
       await this.updateButtonImage(ev.action.id, (png) => ev.action.setImage(png), ev.payload.settings);
-      await ev.action.setTitle(showTitle ? wrapTitle(playlistName) : "");
+      await ev.action.setTitle(""); // text is drawn into the image with Geist
     }
   }
 
   override async onDidReceiveSettings(ev: DidReceiveSettingsEvent<LoadPlaylistSettings>): Promise<void> {
     this.cacheSettings(ev.action.id, ev.payload.settings);
-    const { playlistName, showTitle } = ev.payload.settings;
+    const { playlistName } = ev.payload.settings;
     if (playlistName) {
       await this.updateButtonImage(ev.action.id, (png) => ev.action.setImage(png), ev.payload.settings);
-      await ev.action.setTitle(showTitle ? wrapTitle(playlistName) : "");
+      await ev.action.setTitle(""); // text is drawn into the image with Geist
     }
   }
 
