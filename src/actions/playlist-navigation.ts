@@ -8,7 +8,7 @@ import streamDeck, {
 import { existsSync } from "fs";
 import { Jimp } from "jimp";
 import { PLAYLIST_POSITION_BG_PATH } from "../const/const";
-import { buildKeyImage } from "../utils/buildKeyImage";
+import { buildKeyImage, logoBottomInset, OverlayDisplayMode } from "../utils/buildKeyImage";
 import { drawText, renderKeyWithText } from "../utils/drawText";
 import { getPlaylistItemDetails } from "../utils/getPlaylistItemDetails";
 import { runEngineCommand } from "../utils/runEngineCommand";
@@ -117,7 +117,12 @@ export class NextWallpaper extends EngineControlAction {
 
 type DisplaySettings = EngineControlSettings & {
   showTitle?: boolean;
+  overlayDisplayMode?: OverlayDisplayMode;
 };
+
+const CURRENT_WALLPAPER_DEFAULT_OVERLAY: OverlayDisplayMode = "icon";
+
+const TITLE_LOGO_GAP = 3;
 
 /**
  * Base for keys that display live Wallpaper Engine state. Re-renders whenever
@@ -201,14 +206,21 @@ abstract class LiveDisplayAction extends EngineControlAction {
 @action({ UUID: "com.unai-gonzalez.wallpaper-deck.current-wallpaper" })
 export class CurrentWallpaper extends LiveDisplayAction {
   protected async render(w: MonitorWallpaper | undefined, settings: DisplaySettings) {
+    const overlay = settings.overlayDisplayMode ?? CURRENT_WALLPAPER_DEFAULT_OVERLAY;
+    const monitorIndex = String(this.monitorOf(settings));
+
     if (!w) {
-      const empty = await buildKeyImage(null, "none");
+      const empty = await buildKeyImage(null, overlay, "specific", monitorIndex);
       return renderKeyWithText(empty, "No\nwallpaper", { align: "middle", fontSize: 12 });
     }
 
     const [details] = getPlaylistItemDetails([w.file]);
-    const image = await buildKeyImage(details.preview, "none");
-    return settings.showTitle ? renderKeyWithText(image, details.title, { align: "bottom", maxLines: 2 }) : image;
+    const image = await buildKeyImage(details.preview, overlay, "specific", monitorIndex);
+    if (!settings.showTitle) return image;
+
+    const inset = await logoBottomInset(overlay);
+    const bottomMargin = inset ? inset + TITLE_LOGO_GAP : undefined;
+    return renderKeyWithText(image, details.title, { align: "bottom", maxLines: 2, bottomMargin });
   }
 }
 

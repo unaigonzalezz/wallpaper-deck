@@ -31,6 +31,19 @@
       <sdpi-checkbox setting="showTitle" label="Show wallpaper / playlist name"></sdpi-checkbox>
     </sdpi-item>
 
+    <div id="overlayRow" style="display: none">
+      <sdpi-item label="Overlay display mode">
+        <sdpi-select setting="overlayDisplayMode" default-value="icon">
+          <option value="logo-monitor">Logo + Monitor</option>
+          <option value="icon-monitor">Icon + Monitor</option>
+          <option value="logo">Logo</option>
+          <option value="icon">Icon</option>
+          <option value="monitor">Monitor</option>
+          <option value="none">Nothing</option>
+        </sdpi-select>
+      </sdpi-item>
+    </div>
+
     <details id="advancedSection">
       <summary>Advanced</summary>
 
@@ -61,6 +74,13 @@
       document.addEventListener("DOMContentLoaded", function () {
         var client = SDPIComponents.streamDeckClient;
         var detectedPathsRequested = false;
+
+        client.getConnectionInfo().then(function (info) {
+          var uuid = info && info.actionInfo && info.actionInfo.action;
+          if (uuid === "com.unai-gonzalez.wallpaper-deck.current-wallpaper") {
+            document.getElementById("overlayRow").style.display = "";
+          }
+        });
 
         client.didReceiveSettings.subscribe(function () {
           if (!detectedPathsRequested) {

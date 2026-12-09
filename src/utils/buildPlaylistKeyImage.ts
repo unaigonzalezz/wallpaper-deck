@@ -1,9 +1,9 @@
 import streamDeck from "@elgato/streamdeck";
 import { Jimp } from "jimp";
 import { dirname } from "path";
-import { KEY_SIZE, LOGO_PATH_TEXT, LOGO_WIDTH_TEXT } from "../const/const";
+import { KEY_SIZE } from "../const/const";
 import type { MonitorMode, OverlayDisplayMode } from "./buildKeyImage";
-import { loadMonitorBadge, resolveOverlayDisplayMode } from "./buildKeyImage";
+import { drawLogo, drawMonitorBadge, loadLogo, loadMonitorBadge, resolveOverlayDisplayMode } from "./buildKeyImage";
 import { drawText, KEY_TITLE_OPTIONS } from "./drawText";
 import { getPreviewBase64FromDir } from "./getPreviewBase64";
 
@@ -76,7 +76,7 @@ export async function buildPlaylistKeyImage(
   monitorIndex?: string,
   title?: string,
 ): Promise<string> {
-  const { showLogo, showMonitorBadge } = resolveOverlayDisplayMode(overlayDisplayMode);
+  const { logo, showMonitorBadge } = resolveOverlayDisplayMode(overlayDisplayMode);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const base: any = new Jimp({ width: KEY_SIZE, height: KEY_SIZE, color: BACKGROUND_COLOR });
@@ -87,14 +87,8 @@ export async function buildPlaylistKeyImage(
 
   if (tiles.length > 0) layoutTiles(base, tiles);
 
-  const monitorBadge = await loadMonitorBadge(showMonitorBadge, monitorMode, monitorIndex);
-  if (monitorBadge) base.composite(monitorBadge, KEY_SIZE - monitorBadge.width - 2, 2);
-
-  if (showLogo) {
-    const logo = await Jimp.read(LOGO_PATH_TEXT);
-    logo.resize({ w: LOGO_WIDTH_TEXT });
-    base.composite(logo, 2, KEY_SIZE - logo.height - 2);
-  }
+  drawMonitorBadge(base, await loadMonitorBadge(showMonitorBadge, monitorMode, monitorIndex));
+  drawLogo(base, await loadLogo(logo));
 
   if (title) drawText(base, title, KEY_TITLE_OPTIONS);
 

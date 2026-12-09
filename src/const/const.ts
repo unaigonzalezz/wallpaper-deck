@@ -23,7 +23,11 @@ export const MONITOR_INDEX_ICON_PATHS = [1, 2, 3, 4, 5].map((n) => join(MONITOR_
 export const MONITOR_UNKNOWN_ICON_PATH = join(MONITOR_IMGS_DIR, "monitor-x.png");
 export const MONITOR_ALL_ICON_PATH = join(MONITOR_IMGS_DIR, "monitor-all.png");
 
+export const LOGO_BADGE_PATH = join(dirname(fileURLToPath(import.meta.url)), "../imgs/badges/wallpaper-deck.png");
+
 export const KEY_SIZE = 72;
+
+export const LOGO_MARGIN = 2;
 
 export const LOGO_WIDTH_TEXT = 68;
 

@@ -19,6 +19,7 @@ export interface DrawTextOptions {
   color?: [number, number, number];
   /** Soft dark shadow drawn behind the text so it stays legible over wallpaper previews. */
   outline?: boolean;
+  bottomMargin?: number;
 }
 
 /** Style used for the user-facing title on wallpaper / playlist keys. */
@@ -218,7 +219,14 @@ function blend(img: any, mask: Float32Array, [r, g, b]: [number, number, number]
 /** Draws centered, word-wrapped text on a Jimp image (mutates it). */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function drawText(img: any, text: string, options: DrawTextOptions = {}): void {
-  const { align = "bottom", fontSize = 11, maxLines = 3, color = [255, 255, 255], outline = true } = options;
+  const {
+    align = "bottom",
+    fontSize = 11,
+    maxLines = 3,
+    color = [255, 255, 255],
+    outline = true,
+    bottomMargin = EDGE_MARGIN,
+  } = options;
   if (!text.trim()) return;
 
   const font = getFont();
@@ -234,7 +242,7 @@ export function drawText(img: any, text: string, options: DrawTextOptions = {}):
   let firstBaseline: number;
   if (align === "top") firstBaseline = EDGE_MARGIN + capHeight;
   else if (align === "middle") firstBaseline = (height - blockHeight) / 2 + capHeight;
-  else firstBaseline = height - EDGE_MARGIN - (blockHeight - capHeight);
+  else firstBaseline = height - bottomMargin - (blockHeight - capHeight);
 
   const edges: Edge[] = [];
   lines.forEach((line, i) => {
