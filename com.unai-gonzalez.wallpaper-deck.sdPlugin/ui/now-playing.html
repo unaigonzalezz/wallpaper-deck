@@ -20,7 +20,8 @@
           placeholder="Select a monitor…"
         ></sdpi-select>
         <span
-          class="tip"
+          id="monitorTip"
+          class="tip tip-below"
           data-tip="Which monitor's wallpaper or playlist this key shows. The key updates by itself whenever the wallpaper changes, pressing it forces a refresh."
           ><span class="material-symbols--info-outline-rounded"></span
         ></span>
@@ -79,6 +80,12 @@
           var uuid = info && info.actionInfo && info.actionInfo.action;
           if (uuid === "com.unai-gonzalez.wallpaper-deck.current-wallpaper") {
             document.getElementById("overlayRow").style.display = "";
+            document
+              .getElementById("monitorTip")
+              .setAttribute(
+                "data-tip",
+                "Which monitor's wallpaper this key shows. The key updates by itself whenever the wallpaper changes, pressing it forces a refresh. It shows the wallpaper's preview image, not the live wallpaper, so changes you make to the wallpaper itself (colors, properties, edits) won't show up on the key."
+              );
           }
         });
 
