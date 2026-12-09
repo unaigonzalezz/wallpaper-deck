@@ -2,6 +2,7 @@ import streamDeck, {
   action,
   DidReceiveSettingsEvent,
   KeyDownEvent,
+  KeyUpEvent,
   WillAppearEvent,
   WillDisappearEvent,
 } from "@elgato/streamdeck";
@@ -11,6 +12,8 @@ import { PLAYLIST_POSITION_BG_PATH } from "../const/const";
 import { buildKeyImage, logoBottomInset, OverlayDisplayMode } from "../utils/buildKeyImage";
 import { drawText, renderKeyWithText } from "../utils/drawText";
 import { getPlaylistItemDetails } from "../utils/getPlaylistItemDetails";
+import { LongPressTracker } from "../utils/longPress";
+import { openWorkshopPage, workshopIdFromProjectFile } from "../utils/openWorkshopPage";
 import { runEngineCommand } from "../utils/runEngineCommand";
 import { getTracker, MonitorWallpaper, playlistPosition, WallpaperTracker } from "../utils/wallpaperTracker";
 import { EngineControlAction, EngineControlSettings } from "./engine-control-base";
@@ -192,19 +195,49 @@ abstract class LiveDisplayAction extends EngineControlAction {
 
   /** Pressing the key forces a refresh, handy if Wallpaper Engine was restarted. */
   override async onKeyDown(ev: KeyDownEvent<EngineControlSettings>): Promise<void> {
-    const enginePath = this.getEnginePath(ev.payload.settings);
+    await this.refresh(ev.action, ev.payload.settings);
+  }
+
+  protected async refresh(
+    keyAction: { id: string; showAlert(): Promise<void> },
+    settings: EngineControlSettings,
+  ): Promise<void> {
+    const enginePath = this.getEnginePath(settings);
     if (!existsSync(enginePath)) {
-      await ev.action.showAlert();
+      await keyAction.showAlert();
       return;
     }
     getTracker(enginePath).refresh();
-    await this.update(ev.action.id, true);
+    await this.update(keyAction.id, true);
+  }
+
+  protected currentWallpaper(settings: DisplaySettings): MonitorWallpaper | undefined {
+    return getTracker(this.getEnginePath(settings)).get(this.monitorOf(settings));
   }
 }
 
 /** Shows the preview of the wallpaper currently on a monitor. */
 @action({ UUID: "com.unai-gonzalez.wallpaper-deck.current-wallpaper" })
 export class CurrentWallpaper extends LiveDisplayAction {
+  private readonly longPress = new LongPressTracker();
+
+  /** Short press refreshes the key, holding it opens the wallpaper's Workshop page in Steam. */
+  override async onKeyDown(ev: KeyDownEvent<EngineControlSettings>): Promise<void> {
+    this.longPress.down(ev.action.id, async () => {
+      const w = this.currentWallpaper(ev.payload.settings);
+      if (!openWorkshopPage(w ? workshopIdFromProjectFile(w.file) : null)) await ev.action.showAlert();
+    });
+  }
+
+  override async onKeyUp(ev: KeyUpEvent<EngineControlSettings>): Promise<void> {
+    if (this.longPress.up(ev.action.id)) await this.refresh(ev.action, ev.payload.settings);
+  }
+
+  override onWillDisappear(ev: WillDisappearEvent<EngineControlSettings>): void {
+    this.longPress.cancel(ev.action.id);
+    super.onWillDisappear(ev);
+  }
+
   protected async render(w: MonitorWallpaper | undefined, settings: DisplaySettings) {
     const overlay = settings.overlayDisplayMode ?? CURRENT_WALLPAPER_DEFAULT_OVERLAY;
     const monitorIndex = String(this.monitorOf(settings));

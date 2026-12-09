@@ -59,6 +59,21 @@
       <sdpi-checkbox setting="animate" label="Animate preview in action" default-value="true"></sdpi-checkbox>
     </sdpi-item>
 
+    <sdpi-item label="Long press">
+      <div class="field-row">
+        <sdpi-select setting="longPressAction" default-value="workshop">
+          <option value="workshop">Open in Steam Workshop</option>
+          <option value="all-monitors">Apply to all monitors</option>
+          <option value="none">Nothing</option>
+        </sdpi-select>
+        <span
+          class="tip"
+          data-tip="What holding the key for half a second does. A short press still applies the wallpaper, on release. 'Open in Steam Workshop' only works for wallpapers downloaded from the Workshop. With 'Nothing' the wallpaper is applied as soon as the key is pressed."
+          ><span class="material-symbols--info-outline-rounded"></span
+        ></span>
+      </div>
+    </sdpi-item>
+
     <sdpi-item label="Monitor">
       <div class="field-row">
         <sdpi-select setting="monitorMode" default-value="default">
