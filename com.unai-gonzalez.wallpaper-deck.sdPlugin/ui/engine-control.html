@@ -1,0 +1,69 @@
+<!doctype html>
+<html>
+  <head lang="en">
+    <title>Wallpaper Engine Control Settings</title>
+    <meta charset="utf-8" />
+    <script src="./shared/sdpi-components.js"></script>
+    <link rel="stylesheet" href="./styles/styles.css" />
+    <link rel="stylesheet" href="./styles/icons.css" />
+  </head>
+
+  <body>
+    <sdpi-item label="Info">
+      <div class="field-row">
+        <span style="font-size: 12px; line-height: 1.4; color: var(--sdpi-color)"
+          >Applies to every monitor. Wallpaper Engine doesn't report its current state, so if you change it from the
+          Wallpaper Engine app the key icon can get out of sync. One press fixes it.</span
+        >
+      </div>
+    </sdpi-item>
+
+    <details id="advancedSection">
+      <summary>Advanced</summary>
+
+      <sdpi-item label="Detected Engine">
+        <div class="field-row">
+          <span id="detectedEngine" class="detected-path">—</span>
+          <span
+            class="tip"
+            data-tip="Path to wallpaper64.exe found via the Steam registry. Used automatically when no override is set below."
+            ><span class="material-symbols--info-outline-rounded"></span
+          ></span>
+        </div>
+      </sdpi-item>
+
+      <sdpi-item label="Override Engine EXE">
+        <div class="field-row">
+          <sdpi-textfield setting="wallpaperEnginePath" placeholder="Leave empty to use auto-detected"></sdpi-textfield>
+          <span
+            class="tip"
+            data-tip="Custom path to wallpaper64.exe. Only needed if auto-detection failed or you have Wallpaper Engine in a non-standard location."
+            ><span class="material-symbols--info-outline-rounded"></span
+          ></span>
+        </div>
+      </sdpi-item>
+    </details>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        var client = SDPIComponents.streamDeckClient;
+        var detectedPathsRequested = false;
+
+        client.didReceiveSettings.subscribe(function () {
+          if (!detectedPathsRequested) {
+            detectedPathsRequested = true;
+            client.send("sendToPlugin", { event: "getDetectedPaths" });
+          }
+        });
+
+        client.sendToPropertyInspector.subscribe(function (msg) {
+          var payload = (msg && msg.payload) || {};
+          if (payload.event !== "detectedPaths") return;
+          var el = document.getElementById("detectedEngine");
+          el.textContent = payload.enginePath || "Not detected";
+          el.className = "detected-path " + (payload.enginePath ? "found" : "missing");
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -2,6 +2,7 @@ import streamDeck, {
   action,
   DidReceiveSettingsEvent,
   KeyDownEvent,
+  KeyUpEvent,
   SendToPluginEvent,
   SingletonAction,
   WillAppearEvent,
@@ -23,8 +24,9 @@ import {
 } from "../utils/buildKeyImage";
 import { getPreviewBase64 } from "../utils/getPreviewBase64";
 import { listMonitors } from "../utils/listMonitors";
+import { LongPressTracker } from "../utils/longPress";
+import { openWorkshopPage, workshopIdFromFolder } from "../utils/openWorkshopPage";
 import { parseGifFrames } from "../utils/parseGifFrames";
-import { wrapTitle } from "../utils/wrapTitle";
 
 type WallpaperSettings = {
   wallpaperId?: string;
@@ -38,7 +40,12 @@ type WallpaperSettings = {
   animate?: boolean;
   monitorMode?: MonitorMode;
   monitorIndex?: string;
+  longPressAction?: LongPressAction;
 };
+
+type LongPressAction = "workshop" | "all-monitors" | "none";
+
+type KeyFeedback = { id: string; showOk(): Promise<void>; showAlert(): Promise<void> };
 
 type PluginMessage = {
   event: string;
@@ -57,6 +64,7 @@ export class WallpaperChange extends SingletonAction<WallpaperSettings> {
   private readonly settingsCache = new Map<string, WallpaperSettings>();
   private readonly animationTimers = new Map<string, ReturnType<typeof setTimeout>>();
   private readonly searchCache = new Map<string, string>();
+  private readonly longPress = new LongPressTracker();
 
   private cacheSettings(id: string, settings: WallpaperSettings): void {
     this.settingsCache.set(id, settings);
@@ -127,6 +135,7 @@ export class WallpaperChange extends SingletonAction<WallpaperSettings> {
 
     const overlayDisplayMode = this.resolveOverlayDisplayModeSetting(settings);
     const preview = getPreviewBase64(this.getCachedBasePath(actionId), wallpaperId);
+    const title = settings.showTitle ? settings.wallpaperTitle || "" : "";
 
     this.stopAnimation(actionId);
 
@@ -134,13 +143,13 @@ export class WallpaperChange extends SingletonAction<WallpaperSettings> {
       const raw = Buffer.from(preview.split(",")[1], "base64");
       const rawFrames = parseGifFrames(raw);
       if (rawFrames) {
-        const frames = await buildKeyImageFrames(rawFrames, overlayDisplayMode, monitorMode, monitorIndex);
+        const frames = await buildKeyImageFrames(rawFrames, overlayDisplayMode, monitorMode, monitorIndex, title);
         this.startAnimation(actionId, setImage, frames);
         return;
       }
     }
 
-    await setImage(await buildKeyImage(preview, overlayDisplayMode, monitorMode, monitorIndex));
+    await setImage(await buildKeyImage(preview, overlayDisplayMode, monitorMode, monitorIndex, title));
   }
 
   private openWallpaper(enginePath: string, projectFile: string, monitorIndex?: number): Promise<void> {
@@ -152,24 +161,52 @@ export class WallpaperChange extends SingletonAction<WallpaperSettings> {
   }
 
   override async onKeyDown(ev: KeyDownEvent<WallpaperSettings>): Promise<void> {
-    const { wallpaperId, monitorMode, monitorIndex } = ev.payload.settings;
-    this.cacheSettings(ev.action.id, ev.payload.settings);
+    const settings = ev.payload.settings;
+    this.cacheSettings(ev.action.id, settings);
+
+    const longPressAction = settings.longPressAction ?? "workshop";
+    if (longPressAction === "none") {
+      await this.applyWallpaper(ev.action, settings);
+      return;
+    }
+    this.longPress.down(ev.action.id, () => this.runLongPress(ev.action, settings, longPressAction));
+  }
+
+  override async onKeyUp(ev: KeyUpEvent<WallpaperSettings>): Promise<void> {
+    if (this.longPress.up(ev.action.id)) await this.applyWallpaper(ev.action, ev.payload.settings);
+  }
+
+  private async runLongPress(keyAction: KeyFeedback, settings: WallpaperSettings, longPressAction: LongPressAction) {
+    if (longPressAction === "workshop") {
+      if (!openWorkshopPage(workshopIdFromFolder(settings.wallpaperId))) await keyAction.showAlert();
+    } else if (longPressAction === "all-monitors") {
+      await this.applyWallpaper(keyAction, settings, "all");
+    }
+  }
+
+  private async applyWallpaper(
+    keyAction: KeyFeedback,
+    settings: WallpaperSettings,
+    monitorModeOverride?: MonitorMode,
+  ): Promise<void> {
+    const { wallpaperId, monitorIndex } = settings;
+    const monitorMode = monitorModeOverride ?? settings.monitorMode;
 
     if (!wallpaperId) {
-      streamDeck.logger.error(`No wallpaper selected for action ${ev.action.id}`);
-      await ev.action.showAlert();
+      streamDeck.logger.error(`No wallpaper selected for action ${keyAction.id}`);
+      await keyAction.showAlert();
       return;
     }
 
-    const enginePath = this.getCachedEnginePath(ev.action.id);
-    const basePath = this.getCachedBasePath(ev.action.id);
+    const enginePath = this.getCachedEnginePath(keyAction.id);
+    const basePath = this.getCachedBasePath(keyAction.id);
     const projectFile = join(basePath, wallpaperId, "project.json");
 
     streamDeck.logger.info(`Starting wallpaper change: ${enginePath}`);
 
     if (!existsSync(enginePath)) {
       streamDeck.logger.error(`Wallpaper Engine not found: ${enginePath}`);
-      await ev.action.showAlert();
+      await keyAction.showAlert();
       return;
     }
 
@@ -187,10 +224,10 @@ export class WallpaperChange extends SingletonAction<WallpaperSettings> {
         await this.openWallpaper(enginePath, projectFile);
       }
       streamDeck.logger.info(`Wallpaper changed: ${wallpaperId}`);
-      await ev.action.showOk();
+      await keyAction.showOk();
     } catch (e) {
       streamDeck.logger.error(`Wallpaper change failed: ${e}`);
-      await ev.action.showAlert();
+      await keyAction.showAlert();
     }
   }
 
@@ -209,7 +246,7 @@ export class WallpaperChange extends SingletonAction<WallpaperSettings> {
     const { wallpaperId } = settings;
     if (wallpaperId) {
       await this.updateButtonImage(ev.action.id, (png) => ev.action.setImage(png), settings);
-      await ev.action.setTitle(settings.showTitle ? wrapTitle(settings.wallpaperTitle || "") : "");
+      await ev.action.setTitle(""); // text is drawn into the image with Geist
     }
   }
 
@@ -218,14 +255,13 @@ export class WallpaperChange extends SingletonAction<WallpaperSettings> {
     const { wallpaperId } = ev.payload.settings;
     if (wallpaperId) {
       await this.updateButtonImage(ev.action.id, (png) => ev.action.setImage(png), ev.payload.settings);
-      await ev.action.setTitle(
-        ev.payload.settings.showTitle ? wrapTitle(ev.payload.settings.wallpaperTitle || "") : "",
-      );
+      await ev.action.setTitle("");
     }
   }
 
   override onWillDisappear(ev: WillDisappearEvent<WallpaperSettings>): void {
     this.stopAnimation(ev.action.id);
+    this.longPress.cancel(ev.action.id);
   }
 
   override async onSendToPlugin(ev: SendToPluginEvent<JsonValue, WallpaperSettings>): Promise<void> {

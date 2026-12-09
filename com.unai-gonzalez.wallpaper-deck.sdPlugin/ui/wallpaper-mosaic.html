@@ -1,0 +1,93 @@
+<!doctype html>
+<html>
+  <head lang="en">
+    <title>Wallpaper Mosaic Settings</title>
+    <meta charset="utf-8" />
+    <script src="./shared/sdpi-components.js"></script>
+    <link rel="stylesheet" href="./styles/styles.css" />
+    <link rel="stylesheet" href="./styles/icons.css" />
+  </head>
+
+  <body>
+    <sdpi-item label="Monitor">
+      <div class="field-row">
+        <sdpi-select
+          setting="monitorIndex"
+          datasource="getMonitors"
+          default-value="0"
+          hot-reload
+          show-refresh
+          placeholder="Select a monitor…"
+        ></sdpi-select>
+        <span
+          class="tip tip-below"
+          data-tip="Whose wallpaper is shown. Every visible key of this action on the same device and monitor shares one picture, split by its position. Place several to build a bigger window. It shows the wallpaper's preview image, not the live wallpaper, so changes you make to the wallpaper itself (colors, properties, edits) won't show up on the keys."
+          ><span class="material-symbols--info-outline-rounded"></span
+        ></span>
+      </div>
+    </sdpi-item>
+
+    <sdpi-item label="Animation">
+      <sdpi-checkbox setting="animate" default="true" label="Animate GIF previews"></sdpi-checkbox>
+    </sdpi-item>
+
+    <sdpi-item label="Key spacing">
+      <div class="field-row">
+        <sdpi-checkbox setting="keyGap" default="true" label="Account for the gap between keys"></sdpi-checkbox>
+        <span
+          class="tip"
+          data-tip="Skips the strip of picture hidden behind the space between keys, so lines continue straight across them. These options are taken from the top-left key of the mosaic."
+          ><span class="material-symbols--info-outline-rounded"></span
+        ></span>
+      </div>
+    </sdpi-item>
+
+    <details id="advancedSection">
+      <summary>Advanced</summary>
+
+      <sdpi-item label="Detected Engine">
+        <div class="field-row">
+          <span id="detectedEngine" class="detected-path">—</span>
+          <span
+            class="tip"
+            data-tip="Path to wallpaper64.exe found via the Steam registry. Its folder's config.json is read to know what's playing."
+            ><span class="material-symbols--info-outline-rounded"></span
+          ></span>
+        </div>
+      </sdpi-item>
+
+      <sdpi-item label="Override Engine EXE">
+        <div class="field-row">
+          <sdpi-textfield setting="wallpaperEnginePath" placeholder="Leave empty to use auto-detected"></sdpi-textfield>
+          <span
+            class="tip"
+            data-tip="Custom path to wallpaper64.exe. Only needed if auto-detection failed or you have Wallpaper Engine in a non-standard location."
+            ><span class="material-symbols--info-outline-rounded"></span
+          ></span>
+        </div>
+      </sdpi-item>
+    </details>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        var client = SDPIComponents.streamDeckClient;
+        var detectedPathsRequested = false;
+
+        client.didReceiveSettings.subscribe(function () {
+          if (!detectedPathsRequested) {
+            detectedPathsRequested = true;
+            client.send("sendToPlugin", { event: "getDetectedPaths" });
+          }
+        });
+
+        client.sendToPropertyInspector.subscribe(function (msg) {
+          var payload = (msg && msg.payload) || {};
+          if (payload.event !== "detectedPaths") return;
+          var el = document.getElementById("detectedEngine");
+          el.textContent = payload.enginePath || "Not detected";
+          el.className = "detected-path " + (payload.enginePath ? "found" : "missing");
+        });
+      });
+    </script>
+  </body>
+</html>

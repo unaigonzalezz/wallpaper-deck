@@ -46,15 +46,32 @@
 
     <sdpi-item label="Overlay display mode">
       <sdpi-select setting="overlayDisplayMode" default-value="logo-monitor">
-        <option value="logo-monitor">Logo + Monitor mode</option>
-        <option value="monitor">Monitor mode</option>
+        <option value="logo-monitor">Logo + Monitor</option>
+        <option value="icon-monitor">Icon + Monitor</option>
         <option value="logo">Logo</option>
+        <option value="icon">Icon</option>
+        <option value="monitor">Monitor</option>
         <option value="none">Nothing</option>
       </sdpi-select>
     </sdpi-item>
 
     <sdpi-item label="Animation">
       <sdpi-checkbox setting="animate" label="Animate preview in action" default-value="true"></sdpi-checkbox>
+    </sdpi-item>
+
+    <sdpi-item label="Long press">
+      <div class="field-row">
+        <sdpi-select setting="longPressAction" default-value="workshop">
+          <option value="workshop">Open in Steam Workshop</option>
+          <option value="all-monitors">Apply to all monitors</option>
+          <option value="none">Nothing</option>
+        </sdpi-select>
+        <span
+          class="tip"
+          data-tip="What holding the key for half a second does. A short press still applies the wallpaper, on release. 'Open in Steam Workshop' only works for wallpapers downloaded from the Workshop. With 'Nothing' the wallpaper is applied as soon as the key is pressed."
+          ><span class="material-symbols--info-outline-rounded"></span
+        ></span>
+      </div>
     </sdpi-item>
 
     <sdpi-item label="Monitor">

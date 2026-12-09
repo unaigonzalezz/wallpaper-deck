@@ -1,6 +1,6 @@
 {
   "Name": "Wallpaper Deck",
-  "Version": "1.4.1.0",
+  "Version": "1.5.0.0",
   "Author": "Unai Gonzalez",
   "Actions": [
     {
@@ -15,7 +15,7 @@
       "States": [
         {
           "Image": "imgs/actions/wallpaper-change/key",
-          "TitleAlignment": "middle"
+          "ShowTitle": false
         }
       ]
     },
@@ -47,7 +47,170 @@
       "States": [
         {
           "Image": "imgs/actions/load-playlist/key",
-          "TitleAlignment": "middle"
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "Play / Pause",
+      "UUID": "com.unai-gonzalez.wallpaper-deck.play-pause",
+      "Icon": "imgs/actions/play-pause/icon",
+      "Tooltip": "Pauses or resumes all Wallpaper Engine wallpapers.",
+      "PropertyInspectorPath": "ui/engine-control.html",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/play-pause/key",
+          "Name": "Pause",
+          "ShowTitle": false
+        },
+        {
+          "Image": "imgs/actions/play-pause/key-alt",
+          "Name": "Play",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "Mute / Unmute",
+      "UUID": "com.unai-gonzalez.wallpaper-deck.mute",
+      "Icon": "imgs/actions/mute/icon",
+      "Tooltip": "Mutes or unmutes all Wallpaper Engine wallpapers.",
+      "PropertyInspectorPath": "ui/engine-control.html",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/mute/key",
+          "Name": "Mute",
+          "ShowTitle": false
+        },
+        {
+          "Image": "imgs/actions/mute/key-alt",
+          "Name": "Unmute",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "Previous wallpaper",
+      "UUID": "com.unai-gonzalez.wallpaper-deck.previous-wallpaper",
+      "Icon": "imgs/actions/previous-wallpaper/icon",
+      "Tooltip": "Goes back to the previous wallpaper without stopping the active playlist.",
+      "PropertyInspectorPath": "ui/engine-control-monitor.html",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/previous-wallpaper/key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "Next wallpaper",
+      "UUID": "com.unai-gonzalez.wallpaper-deck.next-wallpaper",
+      "Icon": "imgs/actions/next-wallpaper/icon",
+      "Tooltip": "Skips to the next wallpaper of the active playlist.",
+      "PropertyInspectorPath": "ui/engine-control-monitor.html",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/next-wallpaper/key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "Stop wallpaper",
+      "UUID": "com.unai-gonzalez.wallpaper-deck.stop-wallpaper",
+      "Icon": "imgs/actions/stop-wallpaper/icon",
+      "Tooltip": "Stops all wallpapers, or closes the wallpaper on one monitor.",
+      "PropertyInspectorPath": "ui/engine-control-monitor.html",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/stop-wallpaper/key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "Show / Hide desktop icons",
+      "UUID": "com.unai-gonzalez.wallpaper-deck.desktop-icons",
+      "Icon": "imgs/actions/desktop-icons/icon",
+      "Tooltip": "Hides or shows the desktop icons.",
+      "PropertyInspectorPath": "ui/engine-control.html",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/desktop-icons/key",
+          "Name": "Hide icons",
+          "ShowTitle": false
+        },
+        {
+          "Image": "imgs/actions/desktop-icons/key-alt",
+          "Name": "Show icons",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "Current wallpaper",
+      "UUID": "com.unai-gonzalez.wallpaper-deck.current-wallpaper",
+      "Icon": "imgs/actions/current-wallpaper/icon",
+      "Tooltip": "Shows the preview of the wallpaper currently on a monitor.",
+      "PropertyInspectorPath": "ui/now-playing.html",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/current-wallpaper/key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "Playlist position",
+      "UUID": "com.unai-gonzalez.wallpaper-deck.playlist-position",
+      "Icon": "imgs/actions/playlist-position/icon",
+      "Tooltip": "Shows which position of the active playlist is playing.",
+      "PropertyInspectorPath": "ui/now-playing.html",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/playlist-position/key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "Wallpaper mosaic",
+      "UUID": "com.unai-gonzalez.wallpaper-deck.wallpaper-mosaic",
+      "Icon": "imgs/actions/wallpaper-mosaic/icon",
+      "Tooltip": "Place it on several keys: together they show your desktop wallpaper, animated if possible.",
+      "PropertyInspectorPath": "ui/wallpaper-mosaic.html",
+      "SupportedInMultiActions": false,
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/wallpaper-mosaic/key",
+          "ShowTitle": false
         }
       ]
     }
