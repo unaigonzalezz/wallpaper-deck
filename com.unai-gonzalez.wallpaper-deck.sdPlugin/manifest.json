@@ -196,6 +196,23 @@
           "ShowTitle": false
         }
       ]
+    },
+    {
+      "Name": "Wallpaper mosaic",
+      "UUID": "com.unai-gonzalez.wallpaper-deck.wallpaper-mosaic",
+      "Icon": "imgs/actions/wallpaper-mosaic/icon",
+      "Tooltip": "Place it on several keys: together they show your desktop wallpaper, animated if possible.",
+      "PropertyInspectorPath": "ui/wallpaper-mosaic.html",
+      "SupportedInMultiActions": false,
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/wallpaper-mosaic/key",
+          "ShowTitle": false
+        }
+      ]
     }
   ],
   "Category": "Wallpaper Deck",
